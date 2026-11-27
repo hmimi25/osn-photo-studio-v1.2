@@ -32,11 +32,31 @@
       <div class="strength"><label for="strength">قوة الفلتر <b id="strengthValue">85%</b></label><input id="strength" type="range" min="0" max="100" value="85"></div>
 
       <div class="section-title"><div><small>03 / BRANDING</small><h2>حماية حقوق OSN</h2></div></div>
-      <div class="branding">
-        <label><input type="checkbox" id="coverEnabled" checked><span><b>قالب TRAINING</b><small>يظهر على صورة الواجهة المختارة فقط</small></span></label>
-        <label><input type="checkbox" id="watermarkEnabled" checked><span><b>قالب OSN WATERMARK</b><small>يظهر على جميع الصور، بما فيها صورة الواجهة</small></span></label>
+      <div class="frame-upload-grid">
+        <div class="frame-upload-card">
+          <div class="frame-heading"><b>إطار الصورة الأولى</b><span>01</span></div>
+          <p>هذا القالب يطبق على أول صورة في ترتيب الصور فقط.</p>
+          <label class="frame-picker" for="firstFrameInput">＋ اختر قالب الصورة الأولى</label>
+          <input id="firstFrameInput" type="file" accept="image/png,image/webp,image/*" hidden>
+          <div class="frame-preview-wrap" id="firstFramePreviewWrap" hidden>
+            <img id="firstFramePreview" alt="معاينة قالب الصورة الأولى">
+            <button type="button" id="removeFirstFrame" class="remove-frame">إزالة القالب</button>
+          </div>
+          <small id="firstFrameName" class="frame-filename">لم يتم اختيار قالب بعد</small>
+        </div>
+        <div class="frame-upload-card">
+          <div class="frame-heading"><b>إطار بقية الصور</b><span>02</span></div>
+          <p>هذا القالب يطبق على كل الصور من الثانية إلى الأخيرة.</p>
+          <label class="frame-picker" for="otherFrameInput">＋ اختر قالب بقية الصور</label>
+          <input id="otherFrameInput" type="file" accept="image/png,image/webp,image/*" hidden>
+          <div class="frame-preview-wrap" id="otherFramePreviewWrap" hidden>
+            <img id="otherFramePreview" alt="معاينة قالب بقية الصور">
+            <button type="button" id="removeOtherFrame" class="remove-frame">إزالة القالب</button>
+          </div>
+          <small id="otherFrameName" class="frame-filename">لم يتم اختيار قالب بعد</small>
+        </div>
       </div>
-      <p class="note">يتم استخدام ملفي PNG الأصليين كما أرسلتهما. لا يتم إعادة رسم الشعار أو تغيير ألوان القالبين.</p>
+      <p class="note">يفضل استخدام قوالب PNG بخلفية شفافة وبنفس أبعاد الصور المستهدفة. يمكنك تغيير القالبين في كل مرة قبل المعالجة.</p>
 
       <button id="processBtn" class="primary" disabled>✦ معالجة الصور دفعة واحدة</button>
       <div id="status" class="status" role="status" aria-live="polite"></div>

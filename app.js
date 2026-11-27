@@ -1,8 +1,8 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const COVER_URL = "./public/templates/osn-training-cover.png";
-  const WATERMARK_URL = "./public/templates/osn-photo-watermark.png";
+  // Frame templates are uploaded by the user in the interface.
+  // This avoids broken hard-coded asset paths on GitHub Pages.
 
   const PRESETS = [
     ["elite-blue","ELITE BLUE","أزرق سينمائي وظلال عميقة",{contrast:1.18,saturation:1.04,warmth:-3,blue:8,brightness:1.01,vignette:.16}],
@@ -17,6 +17,7 @@
     ["signature","OSN SIGNATURE","معالجة متوازنة لهوية النادي",{contrast:1.15,saturation:1.06,warmth:-1,blue:5,brightness:1.02,vignette:.12}]
   ];
   let photos = [], processed = [], coverId = null, selectedPreset = "signature", busy = false;
+  let firstFrame = null, otherFrame = null;
   const objectUrls = new Set();
 
   function setStatus(message, error=false) {
@@ -75,11 +76,51 @@
   }
   const clamp = n => Math.max(0,Math.min(255,n));
   async function drawOverlay(ctx, src, width, height) {
+    if (!src) return;
     const overlay=await loadImage(src);
-    // Keep the artwork's proportions and fit the entire transparent template within the photo.
-    const scale=Math.min(width/overlay.naturalWidth,height/overlay.naturalHeight);
-    const w=overlay.naturalWidth*scale, h=overlay.naturalHeight*scale;
-    ctx.drawImage(overlay,(width-w)/2,(height-h)/2,w,h);
+    // A frame template should cover the full photo canvas; transparent areas reveal the photo.
+    ctx.drawImage(overlay,0,0,width,height);
+  }
+  function setFrame(which, file) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setStatus("الرجاء اختيار ملف صورة صالح للقالب.", true);
+      return;
+    }
+    const url=URL.createObjectURL(file); objectUrls.add(url);
+    const target=which === "first" ? firstFrame : otherFrame;
+    if (target) revoke(target.url);
+    const frame={url,name:file.name};
+    if (which === "first") {
+      firstFrame=frame;
+      $("firstFramePreview").src=url;
+      $("firstFramePreviewWrap").hidden=false;
+      $("firstFrameName").textContent=file.name;
+    } else {
+      otherFrame=frame;
+      $("otherFramePreview").src=url;
+      $("otherFramePreviewWrap").hidden=false;
+      $("otherFrameName").textContent=file.name;
+    }
+    clearProcessed();
+    setStatus(which === "first" ? "تم تحميل قالب الصورة الأولى." : "تم تحميل قالب بقية الصور.");
+  }
+  function removeFrame(which) {
+    if (which === "first" && firstFrame) {
+      revoke(firstFrame.url); firstFrame=null;
+      $("firstFramePreview").removeAttribute("src");
+      $("firstFramePreviewWrap").hidden=true;
+      $("firstFrameName").textContent="لم يتم اختيار قالب بعد";
+      $("firstFrameInput").value="";
+    } else if (which === "other" && otherFrame) {
+      revoke(otherFrame.url); otherFrame=null;
+      $("otherFramePreview").removeAttribute("src");
+      $("otherFramePreviewWrap").hidden=true;
+      $("otherFrameName").textContent="لم يتم اختيار قالب بعد";
+      $("otherFrameInput").value="";
+    }
+    clearProcessed();
+    setStatus("تمت إزالة القالب.");
   }
   async function processPhoto(photo, preset, strength, isCover) {
     const img=await loadImage(photo.url);
@@ -101,9 +142,9 @@
     ctx.putImageData(imageData,0,0);
     const v=p.vignette*s;
     if(v>0){const grad=ctx.createRadialGradient(canvas.width/2,canvas.height/2,Math.min(canvas.width,canvas.height)*.2,canvas.width/2,canvas.height/2,Math.max(canvas.width,canvas.height)*.72);grad.addColorStop(0,"rgba(0,0,0,0)");grad.addColorStop(1,`rgba(0,0,0,${v})`);ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);}
-    // The watermark belongs on EVERY photo; the TRAINING frame is an extra overlay on the chosen cover.
-    if($("watermarkEnabled").checked) await drawOverlay(ctx,WATERMARK_URL,canvas.width,canvas.height);
-    if(isCover && $("coverEnabled").checked) await drawOverlay(ctx,COVER_URL,canvas.width,canvas.height);
+    // The first selected photo gets its own frame; all remaining photos share the second frame.
+    const frameSrc = isCover ? (firstFrame && firstFrame.url) : (otherFrame && otherFrame.url);
+    if(frameSrc) await drawOverlay(ctx,frameSrc,canvas.width,canvas.height);
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("فشل تصدير صورة. جرّب صورة أصغر.")),"image/jpeg",.94));
   }
   async function processAll() {
@@ -142,6 +183,10 @@
     }catch(err){console.error(err);setStatus("تعذر إنشاء ZIP. حاول مرة أخرى.",true);}
   }
   $("fileInput").addEventListener("change",e=>{addPhotos(e.target.files);e.target.value="";});
+  $("firstFrameInput").addEventListener("change",e=>{setFrame("first",e.target.files[0]);e.target.value="";});
+  $("otherFrameInput").addEventListener("change",e=>{setFrame("other",e.target.files[0]);e.target.value="";});
+  $("removeFirstFrame").addEventListener("click",()=>removeFrame("first"));
+  $("removeOtherFrame").addEventListener("click",()=>removeFrame("other"));
   $("strength").addEventListener("input",e=>$("strengthValue").textContent=`${e.target.value}%`);
   $("processBtn").addEventListener("click",processAll);
   $("zipBtn").addEventListener("click",downloadZip);
