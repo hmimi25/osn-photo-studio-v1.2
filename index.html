@@ -1,13 +1,62 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#05080d" />
-    <title>OSN Photo Studio</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05080d">
+  <title>OSN Photo Studio</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><div class="crest">OSN</div><div><b>PHOTO STUDIO</b><small>OLYMPIC SPORTS NEDROMA</small></div></div>
+      <span class="tag">SPORTS MEDIA WORKFLOW</span>
+    </header>
+
+    <section class="hero">
+      <div><span class="eyebrow">OSN CREATIVE TOOLS</span><h1>اصنع تغطية<br><em>بهوية النادي.</em></h1><p>معالجة سينمائية جماعية، حماية تلقائية للصور، وتجهيز ألبومك للنشر.</p></div>
+      <div class="hero-symbol">✦<small>BLUE · BLACK · GOLD</small></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><div><small>01 / MEDIA</small><h2>اختر الصور</h2></div><span id="photoCount" class="count">0 صورة</span></div>
+      <label class="dropzone" for="fileInput"><strong>＋ أضف صور التدريب أو المباراة</strong><span>يمكنك اختيار عدة صور دفعة واحدة · JPG / PNG / WEBP</span></label>
+      <input id="fileInput" type="file" accept="image/*" multiple hidden>
+      <div id="photoGrid" class="photo-grid"></div>
+
+      <div class="section-title"><div><small>02 / COLOR</small><h2>المعالجة السينمائية</h2></div></div>
+      <div id="presetGrid" class="preset-grid"></div>
+      <div class="strength"><label for="strength">قوة الفلتر <b id="strengthValue">85%</b></label><input id="strength" type="range" min="0" max="100" value="85"></div>
+
+      <div class="section-title"><div><small>03 / BRANDING</small><h2>حماية حقوق OSN</h2></div></div>
+      <div class="branding">
+        <label><input type="checkbox" id="coverEnabled" checked><span><b>قالب TRAINING</b><small>يظهر على صورة الواجهة المختارة فقط</small></span></label>
+        <label><input type="checkbox" id="watermarkEnabled" checked><span><b>قالب OSN WATERMARK</b><small>يظهر على جميع الصور، بما فيها صورة الواجهة</small></span></label>
+      </div>
+      <p class="note">يتم استخدام ملفي PNG الأصليين كما أرسلتهما. لا يتم إعادة رسم الشعار أو تغيير ألوان القالبين.</p>
+
+      <button id="processBtn" class="primary" disabled>✦ معالجة الصور دفعة واحدة</button>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+
+      <section id="results" hidden>
+        <div class="section-title"><div><small>04 / EXPORT</small><h2>النتائج</h2></div><span id="resultCount" class="count"></span></div>
+        <div id="resultGrid" class="photo-grid"></div>
+        <label class="caption-label" for="caption">نص المنشور على Facebook</label>
+        <textarea id="caption" rows="4">⚽ يوم تدريبي جديد مع أبطال OSN
+نربي قبل ما نعلم 💙💛
+#أولمبي_ندرومة #OSNEDROMA #OSN</textarea>
+        <div class="actions">
+          <button id="zipBtn" class="primary">⬇ تحميل جميع الصور ZIP</button>
+          <button id="facebookBtn" class="facebook">f تجهيز النشر على Facebook</button>
+        </div>
+        <p class="note">النشر المباشر غير مفعّل بعد؛ يتطلب ربطاً آمناً بـ Meta Graph API. يمكنك حالياً تنزيل الألبوم والنشر يدوياً.</p>
+      </section>
+    </section>
+    <footer><span>OSN PHOTO STUDIO</span><span>نربي قبل ما نعلم · NEDROMA</span></footer>
+  </main>
+  <noscript><p class="fatal">يجب تفعيل JavaScript لتشغيل التطبيق.</p></noscript>
+</body>
 </html>
