@@ -1,0 +1,3 @@
+These are the exact transparent PNG templates supplied for this OSN project.
+osn-training-cover.png = first image (TRAINING cover design)
+osn-photo-watermark.png = second image (repeating OSN side watermark design)
