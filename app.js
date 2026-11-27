@@ -16,7 +16,7 @@
     ["matte","MATTE CINEMA","ألوان مطفأة وناعمة",{contrast:.92,saturation:.84,warmth:2,blue:0,brightness:1.04,vignette:.08}],
     ["signature","OSN SIGNATURE","معالجة متوازنة لهوية النادي",{contrast:1.15,saturation:1.06,warmth:-1,blue:5,brightness:1.02,vignette:.12}]
   ];
-  let photos = [], processed = [], coverId = null, selectedPreset = "signature", busy = false;
+  let photos = [], processed = [], selectedPreset = "signature", busy = false;
   let firstFrame = null, otherFrame = null;
   const objectUrls = new Set();
 
@@ -49,11 +49,10 @@
       const card = document.createElement("div");
       card.className = "photo-card" + (photo.id === coverId ? " selected" : "");
       const img = document.createElement("img"); img.src=photo.url; img.alt=photo.name;
-      const name = document.createElement("small"); name.textContent=photo.name;
-      const button = document.createElement("button"); button.type="button";
-      button.textContent = photo.id === coverId ? "صورة الواجهة ✓" : "تعيين كواجهة";
-      button.addEventListener("click", () => { coverId=photo.id; renderPhotoList(); });
-      card.append(img,button,name); $("photoGrid").appendChild(card);
+      const name = document.createElement("small");
+      const position = photos.indexOf(photo) === 0 ? "01 · الصورة الأولى" : `${String(photos.indexOf(photo)+1).padStart(2,"0")} · صورة ضمن الألبوم`;
+      name.textContent = `${position} — ${photo.name}`;
+      card.append(img,name); $("photoGrid").appendChild(card);
     });
   }
   function addPhotos(fileList) {
@@ -62,7 +61,6 @@
       const url=URL.createObjectURL(file); objectUrls.add(url);
       photos.push({id: (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`),file,url,name:file.name});
     }
-    if (!coverId && photos.length) coverId=photos[0].id;
     clearProcessed(); renderPhotoList();
     if (files.length) setStatus(`تمت إضافة ${files.length} صورة. اختر الفلتر ثم ابدأ المعالجة.`);
   }
@@ -70,7 +68,7 @@
     return new Promise((resolve,reject) => {
       const img=new Image();
       img.onload=()=>resolve(img);
-      img.onerror=()=>reject(new Error(`تعذر تحميل ملف القالب: ${src}`));
+      img.onerror=()=>reject(new Error("تعذر قراءة الصورة أو القالب. استخدم JPG أو PNG أو WEBP وتأكد أن الملف غير تالف."));
       img.src=src;
     });
   }
@@ -122,14 +120,14 @@
     clearProcessed();
     setStatus("تمت إزالة القالب.");
   }
-  async function processPhoto(photo, preset, strength, isCover) {
+  async function processPhoto(photo, preset, strength, isFirstPhoto) {
     const img=await loadImage(photo.url);
     const canvas=document.createElement("canvas");
     canvas.width=img.naturalWidth; canvas.height=img.naturalHeight;
     const ctx=canvas.getContext("2d",{willReadFrequently:true});
     if (!ctx) throw new Error("المتصفح لا يدعم معالجة الصور على Canvas.");
     ctx.drawImage(img,0,0);
-    const imageData=ctx.getImageData(0,0,canvas.width,canvas.height), d=imageData.data, p=preset.values, s=strength/100;
+    const imageData=ctx.getImageData(0,0,canvas.width,canvas.height), d=imageData.data, p=preset[3], s=strength/100;
     const contrast=1+(p.contrast-1)*s, saturation=1+(p.saturation-1)*s;
     const warmth=p.warmth*s, blue=p.blue*s, brightness=1+(p.brightness-1)*s;
     for(let i=0;i<d.length;i+=4){
@@ -143,9 +141,16 @@
     const v=p.vignette*s;
     if(v>0){const grad=ctx.createRadialGradient(canvas.width/2,canvas.height/2,Math.min(canvas.width,canvas.height)*.2,canvas.width/2,canvas.height/2,Math.max(canvas.width,canvas.height)*.72);grad.addColorStop(0,"rgba(0,0,0,0)");grad.addColorStop(1,`rgba(0,0,0,${v})`);ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);}
     // The first selected photo gets its own frame; all remaining photos share the second frame.
-    const frameSrc = isCover ? (firstFrame && firstFrame.url) : (otherFrame && otherFrame.url);
+    const frameSrc = isFirstPhoto ? (firstFrame && firstFrame.url) : (otherFrame && otherFrame.url);
     if(frameSrc) await drawOverlay(ctx,frameSrc,canvas.width,canvas.height);
-    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("فشل تصدير صورة. جرّب صورة أصغر.")),"image/jpeg",.94));
+    return new Promise((resolve,reject)=>{
+      try {
+        canvas.toBlob(blob => {
+          if (!blob || blob.size === 0) return reject(new Error("فشل تصدير الصورة. جرّب صورة أصغر أو صيغة JPG."));
+          resolve(blob);
+        }, "image/jpeg", .94);
+      } catch (error) { reject(new Error("تعذر تصدير الصورة. قد يكون حجمها أكبر من ذاكرة المتصفح.")); }
+    });
   }
   async function processAll() {
     if(busy || !photos.length) return;
@@ -155,7 +160,7 @@
     try {
       for(let i=0;i<photos.length;i++){
         setStatus(`معالجة الصورة ${i+1} من ${photos.length}...`);
-        const photo=photos[i], blob=await processPhoto(photo,preset,strength,photo.id===coverId);
+        const photo=photos[i], blob=await processPhoto(photo,preset,strength,i===0);
         const url=URL.createObjectURL(blob); objectUrls.add(url);
         processed.push({name:`${String(i+1).padStart(3,"0")}_${safeName(photo.name)}_OSN.jpg`,blob,url});
       }
@@ -166,7 +171,11 @@
       $("results").hidden=false;
       setStatus(`اكتملت المعالجة بنجاح: ${processed.length} صورة.`);
       $("results").scrollIntoView({behavior:"smooth",block:"start"});
-    } catch(err) { console.error(err); setStatus(err.message || "حدث خطأ غير معروف أثناء المعالجة.",true); }
+    } catch(err) {
+      console.error("OSN Photo Studio processing error:", err);
+      clearProcessed();
+      setStatus(`تعذرت المعالجة: ${err && err.message ? err.message : "خطأ غير معروف"}`,true);
+    }
     finally { busy=false; $("processBtn").disabled=!photos.length; $("processBtn").textContent="✦ معالجة الصور دفعة واحدة"; }
   }
   async function downloadZip() {

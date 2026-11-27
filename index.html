@@ -35,9 +35,9 @@
       <div class="frame-upload-grid">
         <div class="frame-upload-card">
           <div class="frame-heading"><b>إطار الصورة الأولى</b><span>01</span></div>
-          <p>هذا القالب يطبق على أول صورة في ترتيب الصور فقط.</p>
+          <p>اضغط لاختيار ملف الإطار من هاتفك أو حاسوبك. يطبق على أول صورة تختارها.</p>
           <label class="frame-picker" for="firstFrameInput">＋ اختر قالب الصورة الأولى</label>
-          <input id="firstFrameInput" type="file" accept="image/png,image/webp,image/*" hidden>
+          <input id="firstFrameInput" type="file" accept=".png,.webp,.jpg,.jpeg,image/png,image/webp,image/jpeg" hidden>
           <div class="frame-preview-wrap" id="firstFramePreviewWrap" hidden>
             <img id="firstFramePreview" alt="معاينة قالب الصورة الأولى">
             <button type="button" id="removeFirstFrame" class="remove-frame">إزالة القالب</button>
@@ -46,9 +46,9 @@
         </div>
         <div class="frame-upload-card">
           <div class="frame-heading"><b>إطار بقية الصور</b><span>02</span></div>
-          <p>هذا القالب يطبق على كل الصور من الثانية إلى الأخيرة.</p>
+          <p>اختر ملف إطار آخر من جهازك؛ يطبق على الصور الثانية وما بعدها.</p>
           <label class="frame-picker" for="otherFrameInput">＋ اختر قالب بقية الصور</label>
-          <input id="otherFrameInput" type="file" accept="image/png,image/webp,image/*" hidden>
+          <input id="otherFrameInput" type="file" accept=".png,.webp,.jpg,.jpeg,image/png,image/webp,image/jpeg" hidden>
           <div class="frame-preview-wrap" id="otherFramePreviewWrap" hidden>
             <img id="otherFramePreview" alt="معاينة قالب بقية الصور">
             <button type="button" id="removeOtherFrame" class="remove-frame">إزالة القالب</button>
@@ -56,7 +56,7 @@
           <small id="otherFrameName" class="frame-filename">لم يتم اختيار قالب بعد</small>
         </div>
       </div>
-      <p class="note">يفضل استخدام قوالب PNG بخلفية شفافة وبنفس أبعاد الصور المستهدفة. يمكنك تغيير القالبين في كل مرة قبل المعالجة.</p>
+      <p class="note">ارفع كل قالب يدوياً من جهازك عبر زر الاختيار. الأفضل PNG بخلفية شفافة وبأبعاد الصور نفسها. أول صورة في القائمة تأخذ القالب الأول، وبقية الصور تأخذ القالب الثاني.</p>
 
       <button id="processBtn" class="primary" disabled>✦ معالجة الصور دفعة واحدة</button>
       <div id="status" class="status" role="status" aria-live="polite"></div>
